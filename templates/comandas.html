@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Comandas - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="color: var(--secondary-color);">📋 Comandas</h1>
+    <a href="{{ url_for('nova_comanda') }}" class="btn btn-primary">+ Nova Comanda</a>
+</div>
+
+<div class="card">
+    {% if comandas.items %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Telefone</th>
+                    <th>Valor Total</th>
+                    <th>Itens</th>
+                    <th>Status</th>
+                    <th>Pagamento</th>
+                    <th>Data</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comanda in comandas.items %}
+                <tr>
+                    <td><strong>{{ comanda.cliente_nome }}</strong></td>
+                    <td>{{ comanda.cliente_telefone or '-' }}</td>
+                    <td><strong>R$ {{ "%.2f"|format(comanda.valor_total) }}</strong></td>
+                    <td>{{ comanda.quantidade_espetinhos }}</td>
+                    <td>
+                        {% if comanda.status_pagamento == 'Pago' %}
+                            <span class="badge badge-success">✓ Pago</span>
+                        {% elif comanda.status_pagamento == 'Pendente' %}
+                            <span class="badge badge-warning">⏳ Pendente</span>
+                        {% else %}
+                            <span class="badge badge-danger">✗ Cancelado</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ comanda.modo_pagamento }}</td>
+                    <td>{{ comanda.data_criacao.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{{ url_for('editar_comanda', id=comanda.id) }}" class="btn btn-small btn-secondary">Editar</a>
+                            {% if comanda.status_pagamento == 'Pendente' %}
+                                <form action="{{ url_for('pagar_comanda', id=comanda.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-small btn-success">Pagar</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if comandas.pages > 1 %}
+        <div class="pagination">
+            {% if comandas.has_prev %}
+                <a href="{{ url_for('comandas', page=comandas.prev_num) }}">← Anterior</a>
+            {% endif %}
+            
+            {% for page_num in comandas.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num == comandas.page %}
+                        <span class="active">{{ page_num }}</span>
+                    {% else %}
+                        <a href="{{ url_for('comandas', page=page_num) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+            
+            {% if comandas.has_next %}
+                <a href="{{ url_for('comandas', page=comandas.next_num) }}">Próximo →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+        <p class="text-muted text-center" style="padding: 2rem;">Nenhuma comanda registrada ainda. <a href="{{ url_for('nova_comanda') }}">Criar uma nova</a></p>
+    {% endif %}
+</div>
+{% endblock %}

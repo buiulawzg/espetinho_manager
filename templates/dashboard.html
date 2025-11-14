@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--secondary-color); margin-bottom: 2rem;">📊 Dashboard</h1>
+
+<div class="dashboard-grid">
+    <div class="metric-card success">
+        <div class="metric-label">Vendas do Mês</div>
+        <div class="metric-value success">R$ {{ "%.2f"|format(vendas_mes) }}</div>
+    </div>
+    
+    <div class="metric-card danger">
+        <div class="metric-label">Despesas do Mês</div>
+        <div class="metric-value danger">R$ {{ "%.2f"|format(despesas_mes) }}</div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-label">Lucro do Mês</div>
+        <div class="metric-value" style="color: {% if lucro_mes >= 0 %}var(--success-color){% else %}var(--danger-color){% endif %};">
+            R$ {{ "%.2f"|format(lucro_mes) }}
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-label">Vendas Hoje</div>
+        <div class="metric-value">R$ {{ "%.2f"|format(vendas_dia) }}</div>
+    </div>
+    
+    <div class="metric-card warning">
+        <div class="metric-label">Comandas Pendentes</div>
+        <div class="metric-value" style="color: var(--warning-color);">{{ comandas_pendentes }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">📋 Últimas Comandas</div>
+    
+    {% if ultimas_comandas %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Valor</th>
+                    <th>Status</th>
+                    <th>Data</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comanda in ultimas_comandas %}
+                <tr>
+                    <td><strong>{{ comanda.cliente_nome }}</strong></td>
+                    <td>R$ {{ "%.2f"|format(comanda.valor_total) }}</td>
+                    <td>
+                        {% if comanda.status_pagamento == 'Pago' %}
+                            <span class="badge badge-success">✓ Pago</span>
+                        {% elif comanda.status_pagamento == 'Pendente' %}
+                            <span class="badge badge-warning">⏳ Pendente</span>
+                        {% else %}
+                            <span class="badge badge-danger">✗ Cancelado</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ comanda.data_criacao.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        <a href="{{ url_for('editar_comanda', id=comanda.id) }}" class="btn btn-small btn-secondary">Editar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="text-muted">Nenhuma comanda registrada ainda.</p>
+    {% endif %}
+</div>
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="{{ url_for('nova_comanda') }}" class="btn btn-primary">+ Nova Comanda</a>
+    <a href="{{ url_for('comandas') }}" class="btn btn-secondary">Ver Todas as Comandas</a>
+</div>
+{% endblock %}

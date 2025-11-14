@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--secondary-color); margin-bottom: 2rem;">📈 Relatórios</h1>
+
+<div class="dashboard-grid">
+    <div class="metric-card success">
+        <div class="metric-label">Vendas do Mês</div>
+        <div class="metric-value success">R$ {{ "%.2f"|format(vendas_mes) }}</div>
+    </div>
+    
+    <div class="metric-card danger">
+        <div class="metric-label">Despesas do Mês</div>
+        <div class="metric-value danger">R$ {{ "%.2f"|format(despesas_mes) }}</div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-label">Lucro Líquido</div>
+        <div class="metric-value" style="color: {% if lucro_mes >= 0 %}var(--success-color){% else %}var(--danger-color){% endif %};">
+            R$ {{ "%.2f"|format(lucro_mes) }}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">📊 Resumo Mensal</div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem;">
+        <div>
+            <h3 style="color: var(--secondary-color); margin-bottom: 1rem;">Análise de Lucro</h3>
+            <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 0.5rem;">
+                <div style="margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Vendas:</span>
+                        <strong>R$ {{ "%.2f"|format(vendas_mes) }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Despesas:</span>
+                        <strong>R$ {{ "%.2f"|format(despesas_mes) }}</strong>
+                    </div>
+                    <div style="border-top: 2px solid var(--primary-color); padding-top: 0.5rem; display: flex; justify-content: space-between;">
+                        <span style="font-weight: bold;">Lucro Líquido:</span>
+                        <strong style="color: {% if lucro_mes >= 0 %}var(--success-color){% else %}var(--danger-color){% endif %};">
+                            R$ {{ "%.2f"|format(lucro_mes) }}
+                        </strong>
+                    </div>
+                </div>
+                
+                {% if vendas_mes > 0 %}
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong>Margem de Lucro:</strong>
+                    </div>
+                    <div style="background: white; padding: 0.5rem; border-radius: 0.25rem; text-align: center;">
+                        <strong style="font-size: 1.5rem; color: var(--primary-color);">
+                            {{ "%.1f"|format((lucro_mes / vendas_mes) * 100) }}%
+                        </strong>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div>
+            <h3 style="color: var(--secondary-color); margin-bottom: 1rem;">Dicas de Negócio</h3>
+            <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 0.5rem;">
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #ddd;">
+                        <strong>💡 Acompanhe suas vendas</strong><br>
+                        <small>Registre todas as comandas para ter um controle preciso.</small>
+                    </li>
+                    <li style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #ddd;">
+                        <strong>💰 Controle de despesas</strong><br>
+                        <small>Anote todas as despesas para calcular o lucro real.</small>
+                    </li>
+                    <li>
+                        <strong>📊 Analise tendências</strong><br>
+                        <small>Compare meses para identificar padrões de vendas.</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">🎯 Ações Rápidas</div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <a href="{{ url_for('nova_comanda') }}" class="btn btn-primary">+ Nova Comanda</a>
+        <a href="{{ url_for('nova_despesa') }}" class="btn btn-warning">+ Nova Despesa</a>
+        <a href="{{ url_for('comandas') }}" class="btn btn-secondary">Ver Comandas</a>
+        <a href="{{ url_for('despesas') }}" class="btn btn-secondary">Ver Despesas</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Despesas - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="color: var(--secondary-color);">💰 Despesas</h1>
+    <a href="{{ url_for('nova_despesa') }}" class="btn btn-primary">+ Nova Despesa</a>
+</div>
+
+<div class="card">
+    {% if despesas.items %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th>Valor</th>
+                    <th>Status</th>
+                    <th>Data</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for despesa in despesas.items %}
+                <tr>
+                    <td><strong>{{ despesa.descricao }}</strong></td>
+                    <td>{{ despesa.categoria or '-' }}</td>
+                    <td><strong>R$ {{ "%.2f"|format(despesa.valor) }}</strong></td>
+                    <td>
+                        {% if despesa.pago %}
+                            <span class="badge badge-success">✓ Pago</span>
+                        {% else %}
+                            <span class="badge badge-warning">⏳ Pendente</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ despesa.data_despesa.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        <a href="{{ url_for('editar_despesa', id=despesa.id) }}" class="btn btn-small btn-primary">Editar</a>
+                        <button type="button" class="btn btn-small btn-danger" onclick="deletarDespesa({{ despesa.id }})">Deletar</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if despesas.pages > 1 %}
+        <div class="pagination">
+            {% if despesas.has_prev %}
+                <a href="{{ url_for('despesas', page=despesas.prev_num) }}">← Anterior</a>
+            {% endif %}
+            
+            {% for page_num in despesas.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num == despesas.page %}
+                        <span class="active">{{ page_num }}</span>
+                    {% else %}
+                        <a href="{{ url_for('despesas', page=page_num) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+            
+            {% if despesas.has_next %}
+                <a href="{{ url_for('despesas', page=despesas.next_num) }}">Próximo →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+        <p class="text-muted text-center" style="padding: 2rem;">Nenhuma despesa registrada ainda. <a href="{{ url_for('nova_despesa') }}">Criar uma nova</a></p>
+    {% endif %}
+</div>
+
+<script>
+function deletarDespesa(despesaId) {
+    if (confirm('Tem certeza que deseja deletar esta despesa?')) {
+        fetch(`/api/despesa/${despesaId}/deletar`, {
+            method: 'DELETE'
+        }).then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Erro ao deletar despesa');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

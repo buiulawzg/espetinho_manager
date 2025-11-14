@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Produtos - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="color: var(--secondary-color);">🍖 Meus Produtos</h1>
+    <a href="{{ url_for('novo_produto') }}" class="btn btn-primary">+ Novo Produto</a>
+</div>
+
+{% if produtos.items %}
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Custo</th>
+                <th>Preço Venda</th>
+                <th>Lucro Unit.</th>
+                <th>Margem</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for produto in produtos.items %}
+            <tr>
+                <td><strong>{{ produto.nome }}</strong></td>
+                <td>{{ produto.categoria or '-' }}</td>
+                <td>R$ {{ "%.2f"|format(produto.custo) }}</td>
+                <td><strong>R$ {{ "%.2f"|format(produto.preco_venda) }}</strong></td>
+                <td style="color: {% if produto.lucro_unitario() > 0 %}#27ae60{% else %}#e74c3c{% endif %};">
+                    R$ {{ "%.2f"|format(produto.lucro_unitario()) }}
+                </td>
+                <td>{{ "%.1f"|format(produto.margem_lucro()) }}%</td>
+                <td>
+                    {% if produto.ativo %}
+                        <span class="badge badge-success">✓ Ativo</span>
+                    {% else %}
+                        <span class="badge badge-danger">✗ Inativo</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('editar_produto', id=produto.id) }}" class="btn btn-small btn-primary">Editar</a>
+                    <button type="button" class="btn btn-small btn-danger" onclick="deletarProduto({{ produto.id }})">Deletar</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Paginação -->
+<div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
+    {% if produtos.has_prev %}
+    <a href="{{ url_for('produtos', page=produtos.prev_num) }}" class="btn btn-secondary">← Anterior</a>
+    {% endif %}
+    
+    <span style="padding: 0.5rem 1rem; background: #f0f0f0; border-radius: 0.5rem;">
+        Página {{ produtos.page }} de {{ produtos.pages }}
+    </span>
+    
+    {% if produtos.has_next %}
+    <a href="{{ url_for('produtos', page=produtos.next_num) }}" class="btn btn-secondary">Próxima →</a>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <h2 style="color: #999; margin-bottom: 1rem;">📭 Nenhum Produto Cadastrado</h2>
+    <p style="color: #999; margin-bottom: 2rem;">Comece criando seu primeiro produto!</p>
+    <a href="{{ url_for('novo_produto') }}" class="btn btn-primary">+ Criar Primeiro Produto</a>
+</div>
+{% endif %}
+
+<script>
+function deletarProduto(produtoId) {
+    if (confirm('Tem certeza que deseja deletar este produto?')) {
+        fetch(`/api/produto/${produtoId}/deletar`, {
+            method: 'DELETE'
+        }).then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Erro ao deletar produto');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

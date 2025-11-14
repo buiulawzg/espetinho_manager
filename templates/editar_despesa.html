@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Despesa - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--secondary-color); margin-bottom: 2rem;">✏️ Editar Despesa</h1>
+
+<div style="max-width: 600px;">
+    <div class="card">
+        <form method="POST">
+            <div class="form-group">
+                <label for="descricao">Descrição *</label>
+                <input type="text" id="descricao" name="descricao" value="{{ despesa.descricao }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="categoria">Categoria</label>
+                <select id="categoria" name="categoria">
+                    <option value="">-- Sem categoria --</option>
+                    <option value="Ingredientes" {% if despesa.categoria == 'Ingredientes' %}selected{% endif %}>🥩 Ingredientes</option>
+                    <option value="Embalagem" {% if despesa.categoria == 'Embalagem' %}selected{% endif %}>📦 Embalagem</option>
+                    <option value="Aluguel" {% if despesa.categoria == 'Aluguel' %}selected{% endif %}>🏠 Aluguel</option>
+                    <option value="Transporte" {% if despesa.categoria == 'Transporte' %}selected{% endif %}>🚗 Transporte</option>
+                    <option value="Utilidades" {% if despesa.categoria == 'Utilidades' %}selected{% endif %}>💡 Utilidades</option>
+                    <option value="Outro" {% if despesa.categoria == 'Outro' %}selected{% endif %}>📌 Outro</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="valor">Valor (R$) *</label>
+                <input type="number" id="valor" name="valor" step="0.01" min="0" value="{{ despesa.valor }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="pago" {% if despesa.pago %}checked{% endif %}>
+                    Despesa Paga
+                </label>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1;">✓ Salvar Alterações</button>
+                <a href="{{ url_for('despesas') }}" class="btn btn-secondary" style="flex: 1;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

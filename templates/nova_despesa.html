@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Nova Despesa - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--secondary-color); margin-bottom: 2rem;">💸 Nova Despesa</h1>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST">
+        <div class="form-group">
+            <label for="descricao">Descrição *</label>
+            <input type="text" id="descricao" name="descricao" placeholder="Ex: Compra de carne" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" name="categoria">
+                <option value="">Selecione uma categoria</option>
+                <option value="Ingredientes">🥩 Ingredientes</option>
+                <option value="Embalagem">📦 Embalagem</option>
+                <option value="Aluguel">🏠 Aluguel</option>
+                <option value="Transporte">🚗 Transporte</option>
+                <option value="Utensílios">🔧 Utensílios</option>
+                <option value="Outros">📌 Outros</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="valor">Valor (R$) *</label>
+            <input type="number" id="valor" name="valor" step="0.01" min="0" required>
+        </div>
+        
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="pago"> Já foi pago
+            </label>
+        </div>
+        
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Adicionar Despesa</button>
+            <a href="{{ url_for('despesas') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

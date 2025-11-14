@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Produto - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--secondary-color); margin-bottom: 2rem;">✏️ Editar Produto</h1>
+
+<div style="max-width: 600px;">
+    <div class="card">
+        <form method="POST">
+            <div class="form-group">
+                <label for="nome">Nome do Produto *</label>
+                <input type="text" id="nome" name="nome" value="{{ produto.nome }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="descricao">Descrição</label>
+                <textarea id="descricao" name="descricao" rows="3">{{ produto.descricao or '' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="categoria">Categoria</label>
+                <select id="categoria" name="categoria">
+                    <option value="">-- Sem categoria --</option>
+                    <option value="Carne" {% if produto.categoria == 'Carne' %}selected{% endif %}>🥩 Carne</option>
+                    <option value="Frango" {% if produto.categoria == 'Frango' %}selected{% endif %}>🍗 Frango</option>
+                    <option value="Vegetariano" {% if produto.categoria == 'Vegetariano' %}selected{% endif %}>🥒 Vegetariano</option>
+                    <option value="Peixe" {% if produto.categoria == 'Peixe' %}selected{% endif %}>🐟 Peixe</option>
+                    <option value="Misto" {% if produto.categoria == 'Misto' %}selected{% endif %}>🍢 Misto</option>
+                    <option value="Outro" {% if produto.categoria == 'Outro' %}selected{% endif %}>📌 Outro</option>
+                </select>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="custo">Custo Unitário (R$) *</label>
+                    <input type="number" id="custo" name="custo" step="0.01" min="0" value="{{ produto.custo }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="preco_venda">Preço de Venda (R$) *</label>
+                    <input type="number" id="preco_venda" name="preco_venda" step="0.01" min="0" value="{{ produto.preco_venda }}" required>
+                </div>
+            </div>
+            
+            <!-- Cálculo Automático de Lucro -->
+            <div style="background: #f9f9f9; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                <h3 style="margin-top: 0; color: var(--primary-color);">📊 Análise de Lucro</h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <p style="margin: 0.5rem 0; color: #666;">Lucro Unitário:</p>
+                        <p style="margin: 0; font-size: 1.3rem; font-weight: bold; color: #27ae60;">
+                            R$ <span id="lucro">{{ "%.2f"|format(produto.lucro_unitario()) }}</span>
+                        </p>
+                    </div>
+                    
+                    <div>
+                        <p style="margin: 0.5rem 0; color: #666;">Margem de Lucro:</p>
+                        <p style="margin: 0; font-size: 1.3rem; font-weight: bold; color: #27ae60;">
+                            <span id="margem">{{ "%.1f"|format(produto.margem_lucro()) }}</span>%
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="ativo" {% if produto.ativo %}checked{% endif %}>
+                    Produto Ativo (disponível para comandas)
+                </label>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1;">✓ Salvar Alterações</button>
+                <a href="{{ url_for('produtos') }}" class="btn btn-secondary" style="flex: 1;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const custoInput = document.getElementById('custo');
+const precoInput = document.getElementById('preco_venda');
+const lucroSpan = document.getElementById('lucro');
+const margemSpan = document.getElementById('margem');
+
+function calcularLucro() {
+    const custo = parseFloat(custoInput.value) || 0;
+    const preco = parseFloat(precoInput.value) || 0;
+    
+    const lucro = preco - custo;
+    const margem = preco > 0 ? ((lucro / preco) * 100) : 0;
+    
+    lucroSpan.textContent = lucro.toFixed(2);
+    margemSpan.textContent = margem.toFixed(1);
+    
+    // Mudar cor baseado no lucro
+    if (lucro > 0) {
+        lucroSpan.parentElement.style.color = '#27ae60';
+        margemSpan.parentElement.style.color = '#27ae60';
+    } else if (lucro < 0) {
+        lucroSpan.parentElement.style.color = '#e74c3c';
+        margemSpan.parentElement.style.color = '#e74c3c';
+    } else {
+        lucroSpan.parentElement.style.color = '#999';
+        margemSpan.parentElement.style.color = '#999';
+    }
+}
+
+custoInput.addEventListener('input', calcularLucro);
+precoInput.addEventListener('input', calcularLucro);
+</script>
+{% endblock %}

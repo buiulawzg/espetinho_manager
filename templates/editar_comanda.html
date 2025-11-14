@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Comanda - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--secondary-color); margin-bottom: 2rem;">✏️ Editar Comanda</h1>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <div>
+        <!-- Informações da Comanda -->
+        <div class="card">
+            <div class="card-header">Informações do Cliente</div>
+            
+            <form method="POST">
+                <div class="form-group">
+                    <label for="cliente_nome">Nome do Cliente</label>
+                    <input type="text" id="cliente_nome" name="cliente_nome" value="{{ comanda.cliente_nome }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cliente_telefone">Telefone</label>
+                    <input type="tel" id="cliente_telefone" name="cliente_telefone" value="{{ comanda.cliente_telefone or '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cliente_endereco">Endereço de Entrega</label>
+                    <input type="text" id="cliente_endereco" name="cliente_endereco" value="{{ comanda.cliente_endereco or '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="modo_pagamento">Modo de Pagamento</label>
+                    <select id="modo_pagamento" name="modo_pagamento">
+                        <option value="Dinheiro" {% if comanda.modo_pagamento == 'Dinheiro' %}selected{% endif %}>💵 Dinheiro</option>
+                        <option value="Débito" {% if comanda.modo_pagamento == 'Débito' %}selected{% endif %}>🏧 Débito</option>
+                        <option value="Crédito" {% if comanda.modo_pagamento == 'Crédito' %}selected{% endif %}>💳 Crédito</option>
+                        <option value="PIX" {% if comanda.modo_pagamento == 'PIX' %}selected{% endif %}>📱 PIX</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="observacoes">Observações</label>
+                    <textarea id="observacoes" name="observacoes">{{ comanda.observacoes or '' }}</textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+            </form>
+        </div>
+        
+        <!-- Adicionar Itens -->
+        <div class="card">
+            <div class="card-header">Adicionar Itens</div>
+            
+            <form method="POST" action="{{ url_for('adicionar_item_comanda', id=comanda.id) }}">
+                <div class="form-group">
+                    <label for="produto_id">Selecionar Produto Cadastrado</label>
+                    <select id="produto_id" name="produto_id" onchange="preencherProduto()">
+                        <option value="">-- Escolha um produto --</option>
+                        {% for produto in produtos %}
+                        <option value="{{ produto.id }}" data-nome="{{ produto.nome }}" data-preco="{{ produto.preco_venda }}">{{ produto.nome }} (R$ {{ "%.2f"|format(produto.preco_venda) }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <p style="text-align: center; color: #666; margin: 1rem 0;">OU</p>
+                
+                <div class="form-group">
+                    <label for="descricao">Descrição do Item (Manual)</label>
+                    <input type="text" id="descricao" name="descricao" placeholder="Ex: Espetinho de Carne">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="quantidade">Quantidade</label>
+                        <input type="number" id="quantidade" name="quantidade" value="1" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="preco_unitario">Preço Unitário (R$)</label>
+                        <input type="number" id="preco_unitario" name="preco_unitario" step="0.01" min="0" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-success">+ Adicionar Item</button>
+            </form>
+        </div>
+        
+        <!-- Itens da Comanda -->
+        {% if comanda.itens %}
+        <div class="card">
+            <div class="card-header">Itens da Comanda</div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Quantidade</th>
+                        <th>Preço Unit.</th>
+                        <th>Subtotal</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in comanda.itens %}
+                    <tr>
+                        <td>{{ item.descricao }}</td>
+                        <td>{{ item.quantidade }}</td>
+                        <td>R$ {{ "%.2f"|format(item.preco_unitario) }}</td>
+                        <td><strong>R$ {{ "%.2f"|format(item.subtotal) }}</strong></td>
+                        <td>
+                            <button type="button" class="btn btn-small btn-danger" onclick="deletarItem({{ item.id }})">Remover</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Resumo da Comanda -->
+    <div>
+        <div class="card">
+            <div class="card-header">📊 Resumo</div>
+            
+            <div style="margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Subtotal:</span>
+                    <strong>R$ {{ "%.2f"|format(comanda.valor_total) }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Itens:</span>
+                    <strong>{{ comanda.quantidade_espetinhos }}</strong>
+                </div>
+                <div style="border-top: 2px solid var(--primary-color); padding-top: 0.5rem; display: flex; justify-content: space-between;">
+                    <span style="font-size: 1.1rem; font-weight: bold;">Total:</span>
+                    <strong style="font-size: 1.5rem; color: var(--primary-color);">R$ {{ "%.2f"|format(comanda.valor_total) }}</strong>
+                </div>
+            </div>
+            
+            <div style="background: #f5f5f5; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                <div style="margin-bottom: 0.5rem;">
+                    <strong>Status:</strong>
+                    {% if comanda.status_pagamento == 'Pago' %}
+                        <span class="badge badge-success">✓ Pago</span>
+                    {% elif comanda.status_pagamento == 'Pendente' %}
+                        <span class="badge badge-warning">⏳ Pendente</span>
+                    {% else %}
+                        <span class="badge badge-danger">✗ Cancelado</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <strong>Criada em:</strong><br>
+                    {{ comanda.data_criacao.strftime('%d/%m/%Y às %H:%M') }}
+                </div>
+            </div>
+            
+            {% if comanda.modo_pagamento == 'Dinheiro' and comanda.status_pagamento == 'Pendente' %}
+            <div style="background: #fff3cd; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; border-left: 4px solid #ffc107;">
+                <h3 style="margin-top: 0; color: #856404;">Pagamento em Dinheiro</h3>
+                
+                <div class="form-group">
+                    <label for="valor_recebido">Valor Recebido (R$)</label>
+                    <input type="number" id="valor_recebido" step="0.01" min="0" placeholder="0.00" onchange="calcularTroco()">
+                </div>
+                
+                <div style="background: white; padding: 0.8rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Valor da Comanda:</span>
+                        <strong>R$ {{ "%.2f"|format(comanda.valor_total) }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Valor Recebido:</span>
+                        <strong id="valor_recebido_display">R$ 0.00</strong>
+                    </div>
+                    <div style="border-top: 2px solid #ffc107; padding-top: 0.5rem; display: flex; justify-content: space-between;">
+                        <span style="font-weight: bold;">Troco:</span>
+                        <strong style="font-size: 1.2rem; color: #28a745;" id="valor_troco_display">R$ 0.00</strong>
+                    </div>
+                </div>
+                
+                <div id="alerta_troco" style="display: none; background: #d4edda; color: #155724; padding: 0.8rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                    Troco calculado corretamente
+                </div>
+                
+                <div id="alerta_falta" style="display: none; background: #f8d7da; color: #721c24; padding: 0.8rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                    Valor insuficiente! Faltam <strong id="valor_falta">R$ 0.00</strong>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if comanda.status_pagamento == 'Pendente' %}
+            <form action="{{ url_for('pagar_comanda', id=comanda.id) }}" method="POST">
+                <button type="submit" class="btn btn-success" style="width: 100%;">Marcar como Pago</button>
+            </form>
+            {% endif %}
+            
+            <a href="{{ url_for('comandas') }}" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem;">Voltar</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function deletarItem(itemId) {
+    if (confirm('Tem certeza que deseja remover este item?')) {
+        fetch(`/api/comanda/{{ comanda.id }}/item/${itemId}`, {
+            method: 'DELETE'
+        }).then(response => {
+            if (response.ok) {
+                location.reload();
+            }
+        });
+    }
+}
+
+function preencherProduto() {
+    const select = document.getElementById('produto_id');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        document.getElementById('descricao').value = option.getAttribute('data-nome');
+        document.getElementById('preco_unitario').value = option.getAttribute('data-preco');
+    } else {
+        document.getElementById('descricao').value = '';
+        document.getElementById('preco_unitario').value = '';
+    }
+}
+
+function calcularTroco() {
+    const valorRecebido = parseFloat(document.getElementById('valor_recebido').value) || 0;
+    const valorComanda = {{ comanda.valor_total }};
+    const troco = valorRecebido - valorComanda;
+    
+    document.getElementById('valor_recebido_display').textContent = 'R$ ' + valorRecebido.toFixed(2);
+    document.getElementById('valor_troco_display').textContent = 'R$ ' + Math.abs(troco).toFixed(2);
+    
+    const alertaTroco = document.getElementById('alerta_troco');
+    const alertaFalta = document.getElementById('alerta_falta');
+    
+    if (troco >= 0) {
+        alertaTroco.style.display = 'block';
+        alertaFalta.style.display = 'none';
+        document.getElementById('valor_troco_display').style.color = '#28a745';
+    } else {
+        alertaTroco.style.display = 'none';
+        alertaFalta.style.display = 'block';
+        document.getElementById('valor_falta').textContent = 'R$ ' + Math.abs(troco).toFixed(2);
+        document.getElementById('valor_troco_display').style.color = '#dc3545';
+    }
+}
+</script>
+{% endblock %}

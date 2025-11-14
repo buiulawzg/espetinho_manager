@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Novo Produto - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--secondary-color); margin-bottom: 2rem;">🍖 Novo Produto</h1>
+
+<div style="max-width: 600px;">
+    <div class="card">
+        <form method="POST">
+            <div class="form-group">
+                <label for="nome">Nome do Produto *</label>
+                <input type="text" id="nome" name="nome" placeholder="Ex: Espetinho de Carne" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="descricao">Descrição</label>
+                <textarea id="descricao" name="descricao" placeholder="Descreva o produto (opcional)" rows="3"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="categoria">Categoria</label>
+                <select id="categoria" name="categoria">
+                    <option value="">-- Sem categoria --</option>
+                    <option value="Carne">🥩 Carne</option>
+                    <option value="Frango">🍗 Frango</option>
+                    <option value="Vegetariano">🥒 Vegetariano</option>
+                    <option value="Peixe">🐟 Peixe</option>
+                    <option value="Misto">🍢 Misto</option>
+                    <option value="Outro">📌 Outro</option>
+                </select>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="custo">Custo Unitário (R$) *</label>
+                    <input type="number" id="custo" name="custo" step="0.01" min="0" placeholder="5.00" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="preco_venda">Preço de Venda (R$) *</label>
+                    <input type="number" id="preco_venda" name="preco_venda" step="0.01" min="0" placeholder="10.00" required>
+                </div>
+            </div>
+            
+            <!-- Cálculo Automático de Lucro -->
+            <div style="background: #f9f9f9; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                <h3 style="margin-top: 0; color: var(--primary-color);">📊 Análise de Lucro</h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <p style="margin: 0.5rem 0; color: #666;">Lucro Unitário:</p>
+                        <p style="margin: 0; font-size: 1.3rem; font-weight: bold; color: #27ae60;">
+                            R$ <span id="lucro">0.00</span>
+                        </p>
+                    </div>
+                    
+                    <div>
+                        <p style="margin: 0.5rem 0; color: #666;">Margem de Lucro:</p>
+                        <p style="margin: 0; font-size: 1.3rem; font-weight: bold; color: #27ae60;">
+                            <span id="margem">0.00</span>%
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1;">✓ Criar Produto</button>
+                <a href="{{ url_for('produtos') }}" class="btn btn-secondary" style="flex: 1;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const custoInput = document.getElementById('custo');
+const precoInput = document.getElementById('preco_venda');
+const lucroSpan = document.getElementById('lucro');
+const margemSpan = document.getElementById('margem');
+
+function calcularLucro() {
+    const custo = parseFloat(custoInput.value) || 0;
+    const preco = parseFloat(precoInput.value) || 0;
+    
+    const lucro = preco - custo;
+    const margem = preco > 0 ? ((lucro / preco) * 100) : 0;
+    
+    lucroSpan.textContent = lucro.toFixed(2);
+    margemSpan.textContent = margem.toFixed(1);
+    
+    // Mudar cor baseado no lucro
+    if (lucro > 0) {
+        lucroSpan.parentElement.style.color = '#27ae60';
+        margemSpan.parentElement.style.color = '#27ae60';
+    } else if (lucro < 0) {
+        lucroSpan.parentElement.style.color = '#e74c3c';
+        margemSpan.parentElement.style.color = '#e74c3c';
+    } else {
+        lucroSpan.parentElement.style.color = '#999';
+        margemSpan.parentElement.style.color = '#999';
+    }
+}
+
+custoInput.addEventListener('input', calcularLucro);
+precoInput.addEventListener('input', calcularLucro);
+</script>
+{% endblock %}

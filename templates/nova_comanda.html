@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Nova Comanda - Gerenciador de Espetinhos{% endblock %}
+
+{% block content %}
+<h1 style="color: var(--secondary-color); margin-bottom: 2rem;">📝 Nova Comanda</h1>
+
+<div class="card">
+    <form method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label for="cliente_nome">Nome do Cliente *</label>
+                <input type="text" id="cliente_nome" name="cliente_nome" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="cliente_telefone">Telefone</label>
+                <input type="tel" id="cliente_telefone" name="cliente_telefone">
+            </div>
+            
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="cliente_endereco">Endereço de Entrega</label>
+                <input type="text" id="cliente_endereco" name="cliente_endereco">
+            </div>
+            
+            <div class="form-group">
+                <label for="modo_pagamento">Modo de Pagamento *</label>
+                <select id="modo_pagamento" name="modo_pagamento" required>
+                    <option value="Dinheiro">💵 Dinheiro</option>
+                    <option value="Débito">🏧 Débito</option>
+                    <option value="Crédito">💳 Crédito</option>
+                    <option value="PIX">📱 PIX</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="status_pagamento">Status de Pagamento</label>
+                <select id="status_pagamento" name="status_pagamento">
+                    <option value="Pendente">⏳ Pendente</option>
+                    <option value="Pago">✓ Pago</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="observacoes">Observações</label>
+                <textarea id="observacoes" name="observacoes" placeholder="Ex: Sem cebola, extra alho..."></textarea>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Criar Comanda</button>
+            <a href="{{ url_for('comandas') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
